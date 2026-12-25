@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Ikony: Lucide, (c) Lucide Icons and Contributors, licencia ISC, https://lucide.dev/license
      Písmo: Literata, (c) The Literata Project Authors, licencia SIL Open Font License 1.1, https://openfontlicense.org -->
-<html lang="sk" data-build="app" data-version="aa5ab2e339" data-view="home" data-ui="phone" data-scheme="white">
+<html lang="sk" data-build="app" data-version="ca113a0124" data-view="home" data-ui="phone" data-scheme="white">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -59,13 +59,10 @@ document.querySelector('meta[name=theme-color]').content={white:'#FFFFFF',black:
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
   --db:max(14px,calc(var(--sab) - 11px));
   --gx:max(20px,var(--sal));
-  --move:cubic-bezier(.32,.72,0,1);
-  --spring:cubic-bezier(.3,1.35,.5,1);
+  /* zámerne nie linear(): takú krivku Safari (aj 27.3) počíta v hlavnom vlákne na 60 Hz, bežnú vie hrať na 120 Hz */
+  --move:cubic-bezier(.368,.589,.046,1);
+  --spring:cubic-bezier(.367,.872,0,1.193);
 }
-@supports (transition-timing-function:linear(0,1)){:root{
-  --move:linear(0,.04,.134,.253,.377,.495,.602,.693,.77,.831,.879,.917,.945,.965,.979,.989,.996,1,1.003,1.004,1.004,1.004,1.003,1.002,1.001,1);
-  --spring:linear(0,.068,.225,.417,.605,.767,.894,.983,1.039,1.067,1.076,1.072,1.06,1.046,1.031,1.019,1.009,1.002,.997,.995,.994,.996,.998,1);
-}}
 html[data-scheme=white]{
   color-scheme:light;
   --bg:#fff;--ink:#1a1916;--lab:#000;--lab2:#6b6b70;--lab3:#b4b4ba;--sep:rgba(60,60,67,.17);--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.22);
@@ -386,8 +383,9 @@ a.cell{color:inherit;text-decoration:none}
 #toast.on{transform:translate(-50%,0);opacity:1}
 
 /* ---------- prehrávač ---------- */
-#player{height:100%;top:0;background:var(--bg);border-radius:0;box-shadow:none}
-#player.drag,#player:not(.open){border-radius:44px 44px 0 0}
+/* rohy sú zaoblené stále, v pokoji sú však nad okrajom obrazovky. Pri otváraní sa tak nič neprekresľuje, hárok sa iba posúva. */
+#player{--up:44px;top:calc(var(--up)*-1);height:calc(100% + var(--up));padding-top:var(--up);background:var(--bg);border-radius:var(--up) var(--up) 0 0;box-shadow:none}
+#player .grab{top:var(--up)}
 .pl{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(var(--sat) + 34px) max(28px,var(--sar)) calc(var(--db) + 6px) max(28px,var(--sal));max-width:520px;width:100%;margin:0 auto}
 .pl-art{container-type:size;flex:1 1 0;min-height:0;display:grid;place-items:center;touch-action:none}
 .pl-art img{display:block;width:min(100cqw,100cqh);height:auto;aspect-ratio:1;border-radius:14px;box-shadow:0 26px 50px -22px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.12);transition:transform .6s var(--spring);pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
