@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Ikony: Lucide, (c) Lucide Icons and Contributors, licencia ISC, https://lucide.dev/license
      Písmo: Literata, (c) The Literata Project Authors, licencia SIL Open Font License 1.1, https://openfontlicense.org -->
-<html lang="sk" data-build="app" data-version="ca113a0124" data-view="home" data-ui="phone" data-scheme="white">
+<html lang="sk" data-build="app" data-version="f01f55ffb1" data-view="home" data-ui="phone" data-scheme="white">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -325,7 +325,7 @@ html[data-ui=phone] #mini .w{display:none}
 #scrim{position:fixed;inset:0;z-index:30;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 #scrim.on{opacity:var(--so,1);visibility:visible;transition:opacity .35s}
 .sheet{position:fixed;z-index:40;left:0;right:0;bottom:0;display:flex;flex-direction:column;height:80%;background:var(--sheet);border-radius:36px 36px 0 0;overflow:hidden;visibility:hidden;transform:translateY(calc(100% + 40px));box-shadow:0 0 0 .5px var(--edge),0 -8px 50px -8px rgba(0,0,0,.22);will-change:transform,height}
-.sheet.anim{transition:transform .5s var(--move),height .5s var(--move),left .5s var(--move),right .5s var(--move),bottom .5s var(--move),border-radius .5s var(--move),visibility 0s}
+.sheet.anim{transition:transform .5s var(--move),height .5s var(--move),left .5s var(--move),right .5s var(--move),bottom .5s var(--move),padding .5s var(--move),border-radius .5s var(--move),visibility 0s}
 .sheet.anim:not(.open){transition:transform .34s cubic-bezier(.4,0,.7,.35),visibility 0s .34s}
 .sheet.open{visibility:visible;transform:none}
 #key{height:auto}.sheet.auto{height:auto}
@@ -587,14 +587,14 @@ html[data-ui=wide] #selbar{left:calc(var(--pw) + 20px);right:calc(var(--gw) + 20
 
 /* hárky ako okná uprostred, sprievodca ako panel vpravo */
 html[data-ui=wide] .sheet{left:50%;right:auto;top:auto;bottom:auto;top:50%;width:min(520px,calc(100vw - 48px));height:min(720px,calc(100% - 64px));margin:0 0 0 calc(min(520px,100vw - 48px)/-2);border-radius:32px;transform:translateY(-50%) scale(.95);opacity:0;box-shadow:0 0 0 .5px var(--edge),0 30px 90px -20px rgba(0,0,0,.45)}
-html[data-ui=wide] .sheet.anim{transition:transform .4s var(--move),opacity .2s}
+html[data-ui=wide] .sheet.anim{transition:transform .4s var(--move),opacity .2s,top .4s var(--move),bottom .4s var(--move)}
 html[data-ui=wide] .sheet.anim:not(.open){transition:transform .2s,opacity .16s,visibility 0s .2s}
 html[data-ui=wide] .sheet.open{transform:translateY(-50%);opacity:1}
 html[data-ui=wide] .sheet.auto,html[data-ui=wide] #key{height:auto;max-height:calc(100% - 64px)}
 html[data-ui=wide] .grab{display:none}
 html[data-ui=wide] #player{display:none}
 html[data-ui=wide] #guide{top:calc(var(--sat) + 8px);bottom:calc(var(--sab) + 8px);left:auto;right:max(8px,var(--sar));width:400px;height:auto;margin:0;border-radius:26px;transform:translateX(430px);opacity:1;background:color-mix(in srgb,var(--sheet) 84%,transparent);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);box-shadow:0 0 0 .5px var(--edge),var(--drop)}
-html[data-ui=wide] #guide.anim,html[data-ui=wide] #guide.anim:not(.open){transition:transform .5s var(--move),visibility 0s}
+html[data-ui=wide] #guide.anim,html[data-ui=wide] #guide.anim:not(.open){transition:transform .5s var(--move),bottom .4s var(--move),visibility 0s}
 html[data-ui=wide] #guide.anim:not(.open){transition:transform .4s cubic-bezier(.4,0,.7,.35),visibility 0s .4s}
 html[data-ui=wide] #guide.open{transform:none}
 html[data-ui=wide] #guide .cmp{margin-bottom:14px}
@@ -939,7 +939,7 @@ function blockText(k){                                   // text odseku podľa k
 /* ---------- uložený stav ---------- */
 const KEY='strateny-raj:v1';
 const S={theme:'auto',step:2,font:'lit',modes:{},pos:null,bpos:{},apos:{},prog:{},view:'home',au:null,rate:1,marks:[],side:true,
-  gModel:'gemini-helium',gModels:[],gLong:false,gSpoil:false,gResume:true,gSpeak:false,wake:false,lock15:false,noInstall:0};
+  gModel:'gemini-helium',gModels:[],gLong:false,gSpoil:false,gResume:true,gSpeak:false,wake:false,lock15:false,noInstall:0,kb:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')for(const k in S)if(o[k]!=null&&typeof o[k]===(S[k]===null?typeof o[k]:typeof S[k]))S[k]=o[k]}catch(e){}
 if(!['auto','light','paper','dark'].includes(S.theme))S.theme='auto';
 if(!['home','read','saved'].includes(S.view))S.view=S.view==='reader'?'read':'home';
@@ -955,6 +955,7 @@ D.addEventListener('visibilitychange',()=>{if(D.hidden)save(true)});
 
 /* ---------- prvky ---------- */
 const app=$('#app'),st=$('#stage'),vp=$('#vp'),tx=$('#text'),bar=$('#bar'),pi=$('#pi'),dock=$('#dock'),cap=$('#cap'),chip=$('#chip'),selbar=$('#selbar'),toast=$('#toast'),au=$('#au'),scrim=$('#scrim');
+const fullH=()=>app.clientHeight||innerHeight;                                // celá výška appky; innerHeight sa na iOS 27 zmenšuje s klávesnicou
 
 let toastT=0;
 function say(t,ms){toast.textContent=t;toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('on'),ms||2600)}
@@ -993,7 +994,7 @@ const SIZES=[.82,.91,1,1.12,1.26,1.42,1.62];
 const R={ui:'',mode:'',bi:-1,anchors:[],asec:[],aw:[],pre:[],total:1,secFirst:new Map(),kel:new Map(),kidx:new Map(),atop:[],ah:[],acol:[],view:0,views:1,cols:1,per:1,cs:1,stride:1,anchor:{i:0,r:0},sec:null,restoring:false,laid:false,lastTop:0,rf:0,sf:0,p:0};
 const phone=()=>R.ui==='phone';
 
-function detectUI(){const w=innerWidth,h=innerHeight;if(TOUCH)return Math.min(w,h)<600?'phone':'wide';return w<700?'phone':'wide'}
+function detectUI(){const w=innerWidth,h=fullH();if(TOUCH)return Math.min(w,h)<600?'phone':'wide';return w<700?'phone':'wide'}
 function applyUI(force){
   const ui=detectUI(),sm=S.modes[ui];
   H.classList.toggle('win',IOS&&INSTALLED&&ui==='wide'&&innerWidth!==screen.width&&innerWidth!==screen.height);  // iPad v okne: vľavo hore sú systémové tlačidlá
@@ -1163,7 +1164,7 @@ vp.addEventListener('scroll',()=>{if(vp.scrollLeft||vp.scrollTop){vp.scrollLeft=
 for(const v of[$('#home'),$('#saved')]){let l=0;v.addEventListener('scroll',()=>{const y=v.scrollTop,d=y-l,e=v.scrollHeight-v.clientHeight;l=y;if(y<=0||y>=e)return;if(d>4)setMin(true);else if(d<-6||y<30)setMin(false)},{passive:true})}
 
 function setBar(on){app.classList.toggle('bar-off',!on&&phone())}
-function setMin(on){on=phone()&&(!!on||innerHeight<500||(R.mode==='pages'&&S.view==='read'));app.classList.toggle('min',on)}
+function setMin(on){on=phone()&&(!!on||fullH()<500||(R.mode==='pages'&&S.view==='read'));app.classList.toggle('min',on)}
 
 let swiped=false,ts=null;
 st.addEventListener('touchstart',e=>{ts=null;if(R.mode!=='pages'||e.touches.length!==1)return;const t=e.touches[0];ts={x:t.clientX,y:t.clientY,dx:0,h:false,t:Date.now()}},{passive:true});
@@ -1274,8 +1275,11 @@ function updMark(){
 }
 
 /* ---------- zmeny okna ---------- */
-let rzT=0;
-function onResize(){clearTimeout(rzT);rzT=setTimeout(()=>{if(KB>0)return;if(!applyUI()){setMin(app.classList.contains('min')&&innerHeight<500);layout()}stack.forEach(s=>geom(s))},100)}
+let rzT=0,rzWait=false;
+function onResize(){clearTimeout(rzT);rzT=setTimeout(()=>{
+  if(KBD||(TOUCH&&typing())){rzWait=true;vvSync();stack.forEach(s=>geom(s));return}   // kniha sa počas písania neprekresľuje, počká na zavretie klávesnice
+  rzWait=false;if(!applyUI()){setMin(app.classList.contains('min')&&fullH()<500);layout()}stack.forEach(s=>geom(s));
+},100)}
 addEventListener('resize',onResize);
 if(window.ResizeObserver)new ResizeObserver(onResize).observe(st);
 if(D.fonts)D.fonts.ready.then(()=>layout());
@@ -1578,7 +1582,7 @@ function loop(){                                                             // 
 if(window.WebKitPlaybackTargetAvailabilityEvent)au.addEventListener('webkitplaybacktargetavailabilitychanged',e=>{$$('[data-a=air]').forEach(b=>b.hidden=e.availability!=='available')});
 
 /* ================= hárky, karty, ponuky ================= */
-let KB=0;                                                                    // výška klávesnice
+let KBD=false,KB=0,VT=0;                                                     // klávesnica je hore, koľko zakrýva odspodu, o koľko iOS posunul pohľad
 const CFG={player:{full:1},toc:{},aa:{auto:1},guide:{med:1,so:.55},settings:{},key:{auto:1}};
 const stack=[];                                                              // otvorené hárky zdola nahor
 const el$=id=>D.getElementById(id);
@@ -1586,20 +1590,26 @@ const sheetOpen=id=>stack.some(s=>s.id===id);
 const satPx=()=>parseFloat(getComputedStyle(bar).top)-6||0;
 
 function geom(s,dy){                                                         // rozmery hárku podľa polohy, klávesnice a zariadenia
-  const el=el$(s.id),c=CFG[s.id],wide=!phone();
-  let h='',b='',float=false;
-  if(!wide&&!c.full){
-    const large=innerHeight-KB-satPx()-10;
-    if(c.auto){float=true;el.style.maxHeight=large-8+'px'}
-    else if(s.det==='medium'){float=true;h=Math.min(Math.round(innerHeight*.57),large-8)}
-    else h=large;
-    b=float?KB+8:KB;s.h=h||el.offsetHeight;
-    if(dy&&!c.auto){                                                         // ťahanie prstom
-      if(dy<0){h=Math.min(large,s.h-dy);if(h>s.h+30)float=h<large-24}
-      else if(s.det==='large'&&c.med)h=Math.max(Math.round(innerHeight*.57),s.h-dy);
+  const el=el$(s.id),c=CFG[s.id],y=el.style,F=fullH(),px=v=>Math.round(v)+'px';
+  let h=0,b='',t='',mh='',pb='',float=false;
+  if(phone()&&!c.full){
+    const vis=F-KB-VT-satPx()-10,med=Math.min(Math.round(F*.57),vis-8);
+    if(KBD){                                                                 // hárok siaha až pod klávesnicu, jeho obsah končí nad ňou
+      b='0px';pb=px(KB);if(c.auto)mh=px(vis+KB);else h=(s.det==='medium'?med+8:vis)+KB;
+    }else{
+      float=!!c.auto||s.det==='medium';b=float?'8px':'0px';
+      if(c.auto)mh=px(vis-8);else h=s.det==='medium'?med:vis;
     }
+    s.h=h||el.offsetHeight;
+    if(dy&&!c.auto){                                                         // ťahanie prstom
+      if(dy<0){h=Math.min(vis,s.h-dy);if(h>s.h+30)float=h<vis-24}
+      else if(s.det==='large'&&c.med)h=Math.max(Math.round(F*.57),s.h-dy);
+    }
+  }else if(KBD&&!phone()){                                                   // iPad: panel sa skráti, okno sa vycentruje nad klávesnicu
+    if(s.id==='guide')b=px(KB+8);
+    else{const vis=F-KB-VT-satPx();t=px(F-KB-vis/2);mh=px(vis-16)}
   }
-  el.style.height=h?h+'px':'';el.style.bottom=b!==''?b+'px':'';el.classList.toggle('float',float);
+  y.height=h?px(h):'';y.bottom=b;y.top=t;y.maxHeight=mh;y.paddingBottom=pb;el.classList.toggle('float',float);
   return h;
 }
 function openSheet(id,o={}){
@@ -1639,7 +1649,7 @@ $$('.sheet').forEach(el=>{
   el.addEventListener('touchstart',e=>{
     g=null;if(e.touches.length>1||!phone())return;
     const s=stack.find(x=>x.id===id);if(!s||e.target.closest('.scrub,.strip,input,textarea'))return;
-    const t=e.touches[0];g={s,x:t.clientX,y:t.clientY,m:0,free:!!e.target.closest('[data-drag]'),sc:e.target.closest('.sb'),pts:[[Date.now(),t.clientY]]};
+    const t=e.touches[0];g={s,kb:KBD,x:t.clientX,y:t.clientY,m:0,free:!!e.target.closest('[data-drag]'),sc:e.target.closest('.sb'),pts:[[Date.now(),t.clientY]]};
   },{passive:true});
   el.addEventListener('touchmove',e=>{
     if(!g||g.m<0)return;
@@ -1647,14 +1657,14 @@ $$('.sheet').forEach(el=>{
     if(!g.m){
       if(!dy&&!dx)return;
       if(Math.abs(dx)>Math.abs(dy)||!getSelection().isCollapsed&&!g.free){g.m=-1;return}
-      const up=dy<0&&c.med&&g.s.det==='medium',down=dy>0&&(!g.sc||g.sc.scrollTop<=0);
+      const up=dy<0&&c.med&&g.s.det==='medium'&&!g.kb,down=dy>0&&(!g.sc||g.sc.scrollTop<=0);
       if(!g.free&&!up&&!down){g.m=-1;return}
       g.m=1;g.y=t.clientY;dy=0;el.classList.remove('anim');el.classList.add('drag');
     }
     if(e.cancelable)e.preventDefault();
     g.pts.push([Date.now(),t.clientY]);if(g.pts.length>6)g.pts.shift();
-    if(c.full||c.auto){el.style.transform=`translateY(${dy>0?dy:dy*.12}px)`;return}
-    geom(g.s,dy);const eat=g.s.det==='large'&&c.med?Math.max(0,g.s.h-Math.round(innerHeight*.57)):0;
+    if(c.full||c.auto||g.kb){el.style.transform=`translateY(${dy>0?dy:dy*.12}px)`;return}
+    geom(g.s,dy);const eat=g.s.det==='large'&&c.med?Math.max(0,g.s.h-Math.round(fullH()*.57)):0;
     el.style.transform=dy>eat?`translateY(${dy-eat}px)`:'';g.over=dy-eat;
     if(dy<0&&!(g.s.det==='medium'))el.style.transform=`translateY(${dy*.08}px)`;
   },{passive:false});
@@ -1662,14 +1672,15 @@ $$('.sheet').forEach(el=>{
     if(!g||g.m!==1){g=null;return}
     const G=g;g=null;const a=G.pts[0],b=G.pts[G.pts.length-1],v=(b[1]-a[1])/Math.max(16,b[0]-a[0]),dy=b[1]-G.y,go=dy+v*190;
     el.classList.add('anim');el.classList.remove('drag');void el.offsetHeight;
-    const H0=c.full?innerHeight:G.s.h;
+    if(G.kb){el.style.transform='';geom(G.s);if(go>50&&typing())D.activeElement.blur();return}
+    const H0=c.full?fullH():G.s.h;
     if(c.med&&G.s.det==='medium'&&go<-60){G.s.det='large';el.style.transform='';geom(G.s);haptic();return}
     if(c.med&&G.s.det==='large'&&go>90&&go<H0*.62){G.s.det='medium';el.style.transform='';geom(G.s);haptic();return}
     if(go>H0*.36||(v>.75&&dy>24)){closeSheet(id);return}
     el.style.transform='';geom(G.s);
   };
   el.addEventListener('touchend',end);el.addEventListener('touchcancel',end);
-  const gr=$('.grab',el);if(gr)gr.addEventListener('click',()=>{const s=stack.find(x=>x.id===id);if(!s)return;if(c.med&&phone())openSheet(id,{det:s.det==='medium'?'large':'medium'});else closeSheet(id)});
+  const gr=$('.grab',el);if(gr)gr.addEventListener('click',()=>{const s=stack.find(x=>x.id===id);if(!s)return;if(KBD&&typing())D.activeElement.blur();else if(c.med&&phone())openSheet(id,{det:s.det==='medium'?'large':'medium'});else closeSheet(id)});
 });
 /* potiahnutie miniprehrávača nahor otvorí celý prehrávač */
 (function(){let y=null;const m=$('#mini');
@@ -1677,19 +1688,44 @@ $$('.sheet').forEach(el=>{
   m.addEventListener('touchmove',e=>{if(y!=null&&y-e.touches[0].clientY>18){y=null;openSheet('player');plArt();updMark();if(A.bi>=0)prog(cur())}},{passive:true});
 })();
 
-/* klávesnica: hárok sa posunie nad ňu */
+/* klávesnica: hárok sa vojde do toho, čo z obrazovky naozaj vidno.
+   iOS 27 v appke z plochy zmenší s klávesnicou aj innerHeight, preto sa meria proti výške #app. Udalosti chodia neskoro alebo vôbec,
+   preto sa po ťuknutí do poľa viditeľná plocha chvíľu kontroluje opakovane a prvý odhad je výška z minula. */
 const typing=()=>{const a=D.activeElement;return!!a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='checkbox'))};
+const FULL={};let vvT=[],panT=0,panW=0,guessT=0,rest=0;                       // rest: o koľko je viditeľná plocha nižšia aj bez klávesnice
 function vvSync(){
   const v=window.visualViewport;if(!v||v.scale>1.05)return;
-  let k=typing()?Math.round(innerHeight-v.height-v.offsetTop):0;if(k<80)k=0;
-  if(k||v.offsetTop)window.scrollTo(0,0);
-  if(k===KB)return;KB=k;H.classList.toggle('kbd',k>0);
-  stack.forEach(s=>{el$(s.id).classList.add('anim');geom(s)});
-  if(k&&sheetOpen('guide'))gdBottom();
+  const F=fullH(),w=innerWidth,on=typing(),now=Date.now(),base=phone()?Math.max(F,FULL[w]||0):F,hid=base-v.height,mem=TOUCH&&phone()&&S.kb[w];
+  let k=0,t=0,up=false;
+  if(on){
+    let vis=0;
+    if(hid>=150||(hid>=80&&!mem)){vis=v.height;if(phone()&&TOUCH&&hid>=150&&S.kb[w]!==Math.round(vis)){S.kb[w]=Math.round(vis);save()}}
+    else if(mem&&mem<base-150&&(now<guessT||hid>=rest+30))vis=mem;                // ešte nič neprišlo, alebo iOS hlási iba lištu nad klávesnicou
+    if(vis){
+      up=true;t=Math.max(0,v.offsetTop);
+      if(t>1){                                                               // iOS si pohľad posunul sám: vrátiť, a ak trvá na svojom, prispôsobiť sa
+        if(!panT)panT=now;
+        if(now-panT<450){window.scrollTo(0,0);t=0;clearTimeout(panW);panW=setTimeout(vvSync,470)}
+      }else{t=0;panT=0}
+      k=Math.max(0,Math.round(F-t-vis));t=Math.round(t);
+    }
+  }else{panT=0;if(TOUCH&&!KBD&&hid<80){FULL[w]=Math.max(FULL[w]||0,F);rest=Math.max(0,hid)}}
+  if(up===KBD&&k===KB&&t===VT)return;
+  const first=up&&!KBD;KBD=up;KB=k;VT=t;H.classList.toggle('kbd',up);
+  stack.forEach(s=>{const el=el$(s.id);if(!el.classList.contains('drag'))el.classList.add('anim');geom(s)});
+  if(first&&sheetOpen('guide')){gdBottom();setTimeout(()=>{if(KBD)gdBottom()},520)}
+}
+function vvFollow(){vvT.forEach(clearTimeout);vvT=[60,160,320,520,760,1000,1400,2000].map(t=>setTimeout(vvSync,t))}
+function vvRest(){                                                           // po zavretí iOS občas nechá pohľad posunutý
+  if(typing())return;const v=window.visualViewport;
+  if(TOUCH&&v&&(v.offsetTop>1||scrollY>0||fullH()-v.height>1)){window.scrollTo(0,1);window.scrollTo(0,0)}
+  if(rzWait)onResize();
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);visualViewport.addEventListener('scroll',vvSync)}
-D.addEventListener('focusout',()=>setTimeout(()=>{if(!typing())vvSync()},60));
-D.addEventListener('focusin',()=>setTimeout(vvSync,60));
+D.addEventListener('focusin',()=>{if(typing()){guessT=Date.now()+900;vvSync();vvFollow()}});
+D.addEventListener('focusout',()=>setTimeout(()=>{if(typing())return;vvSync();vvFollow();setTimeout(vvRest,420);setTimeout(vvRest,1100)},60));
+D.addEventListener('visibilitychange',()=>{if(!D.hidden)vvFollow()});
+vvSync();
 
 /* ---------- malá ponuka pri tlačidle ---------- */
 const menu=$('#menu');let menuPick=null,menuT=0;
